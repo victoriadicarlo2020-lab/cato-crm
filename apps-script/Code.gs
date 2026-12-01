@@ -130,7 +130,7 @@ function prepararColunas() {
 /* ======================= Planilha ======================= */
 
 function norm_(s) {
-  return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 }
 function nomeChave_(s) { return norm_(s).toLowerCase(); }
 
