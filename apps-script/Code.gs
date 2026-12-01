@@ -63,7 +63,7 @@ function doPost(e) {
       case 'excluir':    excluir_(req.id); r = {}; break;
       case 'importar':   r = importar_(req.leads || [], req.modo); break;
       case 'trocarSenha':
-        if (!req.nova || String(req.nova).length < 4) throw erro_('A nova senha precisa ter pelo menos 4 caracteres.');
+        if (!req.nova || String(req.nova).length < 10) throw erro_('A nova senha precisa ter pelo menos 10 caracteres.');
         gravarSenha_(String(req.nova)); r = {}; break;
       default: throw erro_('Ação desconhecida.');
     }
@@ -112,10 +112,10 @@ function onOpen() {
 
 function definirSenha() {
   var ui = SpreadsheetApp.getUi();
-  var r = ui.prompt('Senha do painel CRM', 'Digite a senha que você e o Cael vão usar no painel (mínimo 4 caracteres):', ui.ButtonSet.OK_CANCEL);
+  var r = ui.prompt('Senha do painel CRM', 'Digite a senha que você e o Cael vão usar no painel (mínimo 10 caracteres):', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   var s = r.getResponseText();
-  if (s.length < 4) { ui.alert('A senha precisa ter pelo menos 4 caracteres.'); return; }
+  if (s.length < 10) { ui.alert('A senha precisa ter pelo menos 10 caracteres.'); return; }
   gravarSenha_(s);
   CacheService.getScriptCache().remove('falhas');
   ui.alert('Senha definida. Use essa senha para entrar no painel.');
@@ -130,7 +130,7 @@ function prepararColunas() {
 /* ======================= Planilha ======================= */
 
 function norm_(s) {
-  return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 }
 function nomeChave_(s) { return norm_(s).toLowerCase(); }
 

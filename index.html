@@ -425,8 +425,8 @@ $('btnLock').addEventListener('click',function(){travar('')});
 $('btnPass').addEventListener('click',function(){
   var atual=prompt('Senha atual:'); if(atual===null) return;
   if(atual!==senha){alert('Senha atual incorreta.');return}
-  var nova=prompt('Nova senha (mínimo 4 caracteres).\nVale para você e para o Cael, em qualquer computador:'); if(nova===null) return;
-  if(nova.length<4){alert('A senha precisa ter pelo menos 4 caracteres.');return}
+  var nova=prompt('Nova senha (mínimo 10 caracteres).\nVale para você e para o Cael, em qualquer computador:'); if(nova===null) return;
+  if(nova.length<10){alert('A senha precisa ter pelo menos 10 caracteres.');return}
   if(prompt('Repita a nova senha:')!==nova){alert('As senhas não conferem.');return}
   api('trocarSenha',{nova:nova}).then(function(){
     senha=nova;try{sessionStorage.setItem(KEY_SESS,nova)}catch(e){}
