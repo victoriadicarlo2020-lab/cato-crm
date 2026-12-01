@@ -17,7 +17,7 @@ Leva uns 10 minutos e só precisa ser feito uma vez. Depois disso, você e o Cae
    - clique em **Continuar** e escolha a sua conta;
    - se aparecer "O Google não verificou este app", clique em **Avançado → Acessar Projeto sem título (não seguro)**. O aviso aparece porque o script é seu e não passou pela verificação do Google. Ele só mexe nesta planilha;
    - clique em **Permitir**.
-4. Rode **CRM Cato → Definir senha do painel** de novo, se precisar, e digite a senha que vocês vão usar.
+4. Rode **CRM Cato → Definir senha do painel** de novo, se precisar, e digite a senha que vocês vão usar (mínimo 10 caracteres).
 5. Clique em **CRM Cato → Preparar colunas do CRM**. Ele cria, no fim do cabeçalho da aba `leads_sem_site`, as colunas **ETAPA CRM, INSTAGRAM, OBSERVAÇÕES, ID CRM, CRIADO EM e ATUALIZADO EM**. As suas colunas e dados continuam como estão.
 
 ## 3. Publicar como App da Web
