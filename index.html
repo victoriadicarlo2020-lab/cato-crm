@@ -371,9 +371,11 @@ function linkProposta(l,canal){
   try{
     u=new URL(demo||PROPOSTA_BASE);
     if(!demo){ // sem demo própria: leva os dados do lead codificados no link
-      u.searchParams.set('empresa',l.nome);
+      u.searchParams.set('cliente',l.nome);
       if(l.prato) u.searchParams.set('prato',l.prato);
       if(l.dor) u.searchParams.set('dor',l.dor);
+      if(l.problema) u.searchParams.set('problema',l.problema);
+      if(l.solucao) u.searchParams.set('solucao',l.solucao);
       u.searchParams.set('ref',l.id);
     }
     u.searchParams.set('utm_source',canal);
@@ -405,7 +407,7 @@ function mensagemProspeccao(l,canal){
 }
 function semDemoOk(l){
   if(safeUrl(l.demo)) return true;
-  return confirm('"'+l.nome+'" ainda não tem link da demo.\n\nA mensagem vai com o link geral ('+PROPOSTA_BASE+') com os dados do lead. Continuar?');
+  return confirm('"'+l.nome+'" ainda não tem link da demo.\n\nA mensagem vai com o link geral ('+PROPOSTA_BASE+') com os dados do lead (cliente, prato, dor, problema e solução). Continuar?');
 }
 function enviarWhatsApp(l){
   var tel=telLimpo(l.telefone);
