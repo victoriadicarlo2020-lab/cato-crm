@@ -268,7 +268,7 @@ var STAGES = [
 ];
 // Link do App da Web do Google Apps Script (termina em /exec).
 // Se ficar vazio, o painel pede o link na tela de entrada e guarda neste navegador.
-var API_URL = '';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxLN12ytY4kyxaF1rEYA-eAKrFgyX5lZ7v_9IdyqPTd3Za975_nJ1QEij0t-HOwR1YevA/exec';
 var KEY_URL = 'cato_crm_api_url';
 var KEY_SESS = 'cato_crm_senha';          // sessionStorage: senha da aba aberta
 var KEY_LEGADO = 'cato_crm_leads_v1';     // leads da versão antiga (só no navegador)
@@ -462,7 +462,10 @@ function completarProsp(l){
 var senha='', pend=0, lastJson='', timer=null, dragging=false;
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+// O link fixo (API_URL) vale para todo mundo. Um link salvo no navegador só é usado se API_URL estiver vazio:
+// antes, cada navegador guardava o link da 1ª entrada e continuava falando com uma implantação antiga do script.
 function apiUrl(){return API_URL||lsGet(KEY_URL)}
+if(API_URL){try{localStorage.removeItem(KEY_URL)}catch(e){}}
 function api(acao,dados){
   var url=apiUrl();
   if(!url) return Promise.reject(Object.assign(new Error('Falta o link do App da Web.'),{codigo:'url'}));
@@ -531,10 +534,30 @@ function entrar(s){
     lastJson='';aplicar(j.leads);render();
     setSync('ok');
     if(scriptAntigo){setSync('err','Atualize o Code.gs: Prato/Dor/Problema/Solução só neste navegador');
-      setTimeout(function(){alert('A planilha ainda está com o script antigo, que não tem as colunas PRATO, DOR, PROBLEMA e SOLUÇÃO.\n\nPor enquanto esses campos ficam guardados só neste navegador. Para salvar na planilha: cole o Code.gs novo no Apps Script, publique uma Nova versão e rode CRM Cato → Preparar colunas do CRM.')},300)}
+      setTimeout(function(){alert('O link do App da Web que o painel está usando responde com uma versão antiga do script (sem PRATO, DOR, PROBLEMA e SOLUÇÃO).\n\nPor enquanto esses campos ficam guardados só neste navegador.\n\nPara resolver: no Apps Script, vá em Implantar → Gerenciar implantações → lápis (Editar) → Versão: Nova versão → Implantar. Se você criou uma implantação nova, o link /exec mudou: ele precisa ser trocado no painel (linha API_URL do index.html).')},300)}
+    else enviarProspLocal(j.leads);
     clearInterval(timer);timer=setInterval(puxar,SYNC_MS);
     migrarLegado();
   },function(e){senha='';throw e});
+}
+// Prato/Dor/Problema/Solução preenchidos enquanto o script era antigo: envia para a planilha
+function enviarProspLocal(brutos){
+  var m=prospLocal(),ids=Object.keys(m);if(!ids.length) return;
+  var porId={};(brutos||[]).forEach(function(l){if(l&&l.id) porId[l.id]=l});
+  var envios=[];
+  ids.forEach(function(id){
+    var srv=porId[id];
+    if(!srv){delete m[id];return} // lead não existe mais
+    var d={id:id},tem=false;
+    PROSP.forEach(function(k){if(m[id][k]&&!String(srv[k]||'').trim()){d[k]=m[id][k];tem=true}});
+    if(tem) envios.push(d); else delete m[id];
+  });
+  try{localStorage.setItem(KEY_PROSP,JSON.stringify(m))}catch(e){}
+  if(!envios.length) return;
+  var ok=0;
+  envios.reduce(function(p,d){
+    return p.then(function(){return enviar('salvar',{lead:d}).then(function(){ok++;var mm=prospLocal();delete mm[d.id];try{localStorage.setItem(KEY_PROSP,JSON.stringify(mm))}catch(e){}})});
+  },Promise.resolve()).then(function(){toast(ok+' lead(s) com Prato/Dor/Problema/Solução enviados para a planilha')},function(){});
 }
 // leads da versão antiga, que ficavam só neste navegador
 function migrarLegado(){
