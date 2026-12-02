@@ -2,3 +2,6 @@
 .env.*
 .DS_Store
 node_modules/
+
+# listas de prospecção com telefones: ficam só na máquina, fora do GitHub
+prospeccao/
