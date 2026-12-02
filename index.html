@@ -109,8 +109,11 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-f
 .chip-demo{background:rgba(252,160,1,.13);color:var(--ambar)}
 .chip.ok{background:var(--ambar);color:#111}
 .tag.tag-dor{color:#ff8fa3;background:rgba(183,2,35,.18);margin-left:4px}
-.prato{margin-top:6px;font-size:12px;color:#d9d2c6}
-.prato b{color:var(--ambar);font-weight:700}
+.prosp{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#d9d2c6;background:#191919;border-left:2px solid var(--ambar);border-radius:6px;padding:6px 8px}
+.prosp div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prosp b{color:var(--ambar);font-weight:700;margin-right:4px}
+.prosp-vazio{color:var(--muted);border-left-color:var(--line);cursor:pointer}
+.prosp-vazio:hover{color:var(--ambar)}
 
 /* ---------- Ações rápidas de prospecção ---------- */
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -207,6 +210,21 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-f
   <form class="modal" id="form" autocomplete="off">
     <h2><span id="mTitle">Novo lead</span><button type="button" class="icon-btn" id="mClose" aria-label="Fechar" data-i="x"></button></h2>
     <div class="f"><label for="fNome">Nome da empresa *</label><input id="fNome" required></div>
+    <div class="m-sec">
+      <h3>Prospecção · confira antes de enviar</h3>
+      <div class="grid2">
+        <div class="f"><label for="fPrato">Prato / produto carro-chefe</label><input id="fPrato" placeholder="Ex.: parmegiana, sushi, chopp gelado…"></div>
+        <div class="f"><label for="fDor">Dor (o que falta)</label><select id="fDor">
+          <option value="">Escolha…</option><option value="foto">Foto</option><option value="video">Vídeo</option><option value="stopmotion">Stop motion</option></select></div>
+      </div>
+      <div class="f"><label for="fProb">Problema (diagnóstico)</label><textarea id="fProb" placeholder="Entra em: &quot;Reparamos que ___&quot;. Ex.: as fotos do cardápio estão escuras e não mostram o recheio"></textarea></div>
+      <div class="f"><label for="fSol">Solução (como a Cato resolve)</label><textarea id="fSol" placeholder="Entra em: &quot;mostrando como ___ pode fazer esse produto vender mais&quot;. Ex.: uma série de Reels com o preparo"></textarea></div>
+      <div class="f"><label>Link da proposta</label><div class="inrow"><input id="fLink" readonly><button type="button" class="btn btn-ghost" id="fLinkCopy" title="Copiar link" data-i="copy"></button></div></div>
+      <div class="acts">
+        <button type="button" class="act act-wa" id="mSendWa" data-i="wa"><span>Enviar Proposta • WhatsApp</span></button>
+        <button type="button" class="act act-ig" id="mCopyIg" data-i="ig"><span>Copiar Script • Instagram</span></button>
+      </div>
+    </div>
     <div class="grid2">
       <div class="f"><label for="fCat">Categoria</label><input id="fCat" list="cats" placeholder="Restaurante, bar, hamburgueria…"><datalist id="cats"></datalist></div>
       <div class="f"><label for="fEtapa">Etapa do funil</label><select id="fEtapa"></select></div>
@@ -223,20 +241,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-f
     </div>
     <div class="f"><label for="fDemo">Link da demo</label>
       <div class="inrow"><input id="fDemo" type="text" inputmode="url" placeholder="https://realliving.website/demo-…"><button type="button" class="btn btn-ghost" id="fDemoCopy" title="Copiar link" data-i="copy"></button><a class="btn btn-ghost" id="fDemoGo" target="_blank" rel="noopener" title="Abrir demo" data-i="ext"></a></div></div>
-    <div class="m-sec">
-      <h3>Prospecção</h3>
-      <div class="grid2">
-        <div class="f"><label for="fPrato">Prato / produto carro-chefe</label><input id="fPrato" placeholder="Ex.: parmegiana, sushi, chopp gelado…"></div>
-        <div class="f"><label for="fDor">Dor (o que falta)</label><select id="fDor">
-          <option value="">Escolha…</option><option value="Foto">Foto</option><option value="Vídeo">Vídeo</option><option value="Stop motion">Stop motion</option></select></div>
-      </div>
-      <div class="f"><label for="fProb">Problema (diagnóstico)</label><textarea id="fProb" placeholder="Ex.: as fotos do cardápio estão escuras e o feed não mostra os pratos de perto"></textarea></div>
-      <div class="f"><label for="fSol">Solução (como a Cato resolve)</label><textarea id="fSol" placeholder="Ex.: uma sessão de fotos dos pratos com luz natural, pronta pro cardápio e pro iFood"></textarea></div>
-      <div class="acts">
-        <button type="button" class="act act-wa" id="mSendWa" data-i="wa"><span>Enviar Proposta • WhatsApp</span></button>
-        <button type="button" class="act act-ig" id="mCopyIg" data-i="ig"><span>Copiar Script • Instagram</span></button>
-      </div>
-    </div>
     <div class="f"><label for="fObs">Observações</label><textarea id="fObs" placeholder="Endereço, nome do dono, melhor horário, o que foi conversado…"></textarea></div>
     <div class="m-foot">
       <button type="button" class="btn btn-danger" id="mDel" data-i="trash"><span>Excluir</span></button>
@@ -269,6 +273,7 @@ var KEY_URL = 'cato_crm_api_url';
 var KEY_SESS = 'cato_crm_senha';          // sessionStorage: senha da aba aberta
 var KEY_LEGADO = 'cato_crm_leads_v1';     // leads da versão antiga (só no navegador)
 var KEY_MIGRADO = 'cato_crm_migrado_v1';
+var KEY_PROSP = 'cato_crm_prospeccao_v1'; // Prato/Dor/Problema/Solução guardados também neste navegador
 var SYNC_MS = 15000;                      // de quanto em quanto tempo busca novidades na planilha
 // Link usado na mensagem quando o lead ainda não tem demo própria (coluna LINK DE ACESSO A DEMONSTRAÇÃO).
 var PROPOSTA_BASE = 'https://realliving.website/proposta.html';
@@ -348,77 +353,75 @@ function copyText(txt){
 }
 
 /* ================= Prospecção: mensagem personalizada ================= */
-function dorTipo(v){
-  var n=norm(v);
-  if(n.indexOf('stop')>-1) return 'stop';
+// Dor sempre em um destes 3 valores (é o que vai na planilha e no link)
+var DORES=[{v:'foto',n:'Foto'},{v:'video',n:'Vídeo'},{v:'stopmotion',n:'Stop motion'}];
+function dorValor(v){
+  var n=norm(v).replace(/[\s_-]/g,'');
+  if(n.indexOf('stop')>-1) return 'stopmotion';
   if(n.indexOf('vid')>-1||n.indexOf('reel')>-1) return 'video';
-  if(n.indexOf('foto')>-1||n.indexOf('fot')>-1) return 'foto';
+  if(n.indexOf('fot')>-1) return 'foto';
   return '';
 }
-// o que a mensagem diz quando Problema/Solução estão vazios, de acordo com a Dor
+function dorNome(v){var d=DORES.find(function(x){return x.v===dorValor(v)});return d?d.n:''}
+// usados só quando Problema ou Solução estão vazios
 var DOR_TXT={
   foto:{prob:'as fotos de hoje ainda não mostram o quanto cada pedido é gostoso de verdade',
-        sol:'a gente faz uma sessão de fotos com luz e direção pensadas pra dar água na boca, prontas pro cardápio, pro iFood e pro Instagram'},
-  video:{prob:'o perfil ainda tem pouco vídeo, e hoje é o Reels que mais leva gente nova até a porta',
-        sol:'a gente grava e edita Reels verticais curtos, com preparo, bastidores e o clima da casa, tudo pronto pra postar'},
-  stop:{prob:'falta aquele conteúdo diferente que faz a pessoa parar de rolar o feed',
-        sol:'a gente cria um stop motion com o produto de vocês, um formato divertido que prende a atenção e vira assunto'}
+        sol:'uma sessão de fotos com luz e direção de cardápio'},
+  video:{prob:'o perfil ainda tem pouco vídeo mostrando o preparo e a suculência dos pratos',
+        sol:'uma série de Reels curtos com o preparo e os bastidores'},
+  stopmotion:{prob:'falta um conteúdo diferente que faça a pessoa parar de rolar o feed',
+        sol:'um stop motion criativo com o produto de vocês'}
 };
 function semPonto(s){return String(s||'').trim().replace(/[\s.!;,]+$/,'')}
-function minus1(s){s=semPonto(s);return s?s.charAt(0).toLowerCase()+s.slice(1):''}
+// primeira letra minúscula pra caber no meio da frase, mas sem estragar nomes (Reels, iFood, Instagram…)
+function minus1(s){s=semPonto(s);if(!s) return '';if(/^(Reels|Instagram|TikTok|iFood|Google|WhatsApp|Cato|[A-ZÀ-Ú]{2,})\b/.test(s)) return s;return s.charAt(0).toLowerCase()+s.slice(1)}
+// Link da proposta: sempre a proposta.html com todos os dados preenchidos do lead
 function linkProposta(l,canal){
-  var demo=safeUrl(l.demo), u;
-  try{
-    u=new URL(demo||PROPOSTA_BASE);
-    if(!demo){ // sem demo própria: leva os dados do lead codificados no link
-      u.searchParams.set('cliente',l.nome);
-      if(l.prato) u.searchParams.set('prato',l.prato);
-      if(l.dor) u.searchParams.set('dor',l.dor);
-      if(l.problema) u.searchParams.set('problema',l.problema);
-      if(l.solucao) u.searchParams.set('solucao',l.solucao);
-      u.searchParams.set('ref',l.id);
-    }
-    u.searchParams.set('utm_source',canal);
-    u.searchParams.set('utm_medium','prospeccao');
-    u.searchParams.set('utm_campaign','cato');
-    return u.toString();
-  }catch(e){return demo||PROPOSTA_BASE}
+  var p=[['cliente',String(l.nome||'').trim()],['prato',semPonto(l.prato)],['dor',dorValor(l.dor)],
+         ['problema',semPonto(l.problema)],['solucao',semPonto(l.solucao)]];
+  if(l.id&&l.id!=='novo') p.push(['ref',l.id]);
+  if(canal) p.push(['utm_source',canal],['utm_medium','prospeccao'],['utm_campaign','cato']);
+  var q=p.filter(function(x){return x[1]}).map(function(x){return x[0]+'='+encodeURIComponent(x[1]).replace(/'/g,'%27')}).join('&');
+  return PROPOSTA_BASE+'?'+q;
 }
 function mensagemProspeccao(l,canal){
-  var tipo=dorTipo(l.dor), base=DOR_TXT[tipo]||null;
-  var prob=minus1(l.problema)||(base&&base.prob)||'';
-  var sol=minus1(l.solucao)||(base&&base.sol)||'';
+  var base=DOR_TXT[dorValor(l.dor)]||null;
   var prato=semPonto(l.prato);
-  var linhas=['Oi, equipe '+(canal==='whatsapp'?'*'+l.nome+'*':l.nome)+'! Tudo bem? 👋',''];
-  linhas.push('Aqui é da Cato Mídias, agência de foto, vídeo e design de Ribeirão Preto. '+
-    (prato?'A gente deu uma olhada no perfil de vocês e o carro-chefe da casa, '+prato+', chamou muito a nossa atenção. Dá pra ver o capricho!'
-          :'A gente deu uma olhada no perfil de vocês e curtiu muito o trabalho. Dá pra ver o capricho!'));
-  if(prob){linhas.push('');linhas.push('Uma coisa que a gente reparou: '+prob+'. E isso pesa muito na hora do cliente escolher vocês.')}
-  if(sol){linhas.push('');linhas.push('A nossa ideia: '+sol+'.')}
-  linhas.push('');
-  linhas.push('Pra vocês verem na prática, preparamos uma prévia exclusiva, feita só pra vocês:');
-  linhas.push('👉 '+linkProposta(l,canal));
-  linhas.push('');
-  linhas.push('Dá uma olhada sem compromisso. Se fizer sentido, a gente marca um papo rapidinho e monta uma proposta do tamanho de vocês.');
-  linhas.push('');
-  linhas.push('Abraço,');
-  linhas.push('Cato Mídias 🧡 @catomidias');
-  return linhas.join('\n');
+  var prob=minus1(l.problema)||(base&&base.prob)||'dá pra mostrar ainda melhor o que vocês fazem de mais gostoso';
+  var sol=minus1(l.solucao)||(base&&base.sol)||'um conteúdo visual pensado pro delivery';
+  return [
+    'Oi, equipe '+l.nome+'! Tudo bem? 👋',
+    '',
+    'Aqui é o Cael, da Cato Mídias, agência de foto, vídeo e design de Ribeirão Preto. Estávamos vendo o perfil de vocês e '+(prato?'o carro-chefe da casa, '+prato+',':'o cardápio de vocês')+' chamou muito a atenção.',
+    '',
+    'Reparamos que '+prob+', e montamos uma prévia visual rápida mostrando como '+sol+' pode fazer esse produto vender ainda mais no delivery e no salão.',
+    '',
+    'Dá uma olhada na análise que fizemos exclusivamente para vocês:',
+    '👉 '+linkProposta(l,canal),
+    '',
+    'Se fizer sentido, a gente marca um papo de 10 minutos sem compromisso.',
+    '',
+    'Abraço,',
+    'Cael e Tori • @catomidias'
+  ].join('\n');
 }
-function semDemoOk(l){
-  if(safeUrl(l.demo)) return true;
-  return confirm('"'+l.nome+'" ainda não tem link da demo.\n\nA mensagem vai com o link geral ('+PROPOSTA_BASE+') com os dados do lead (cliente, prato, dor, problema e solução). Continuar?');
+// avisa antes de enviar se algum campo da proposta está vazio
+function camposOk(l){
+  var faltam=[['Prato',semPonto(l.prato)],['Dor',dorValor(l.dor)],['Problema',semPonto(l.problema)],['Solução',semPonto(l.solucao)]]
+    .filter(function(x){return !x[1]}).map(function(x){return x[0]});
+  if(!faltam.length) return true;
+  return confirm('"'+l.nome+'" está sem: '+faltam.join(', ')+'.\n\nEsses dados não vão no link da proposta e a mensagem usa um texto genérico no lugar. Enviar mesmo assim?\n\n(Cancelar = voltar e preencher na ficha do lead)');
 }
 function enviarWhatsApp(l){
   var tel=telLimpo(l.telefone);
   if(!tel){alert('Esse lead não tem telefone cadastrado.');return}
-  if(!semDemoOk(l)) return;
+  if(!camposOk(l)) return;
   var url='https://wa.me/'+tel+'?text='+encodeURIComponent(mensagemProspeccao(l,'whatsapp'));
   var w=window.open(url,'_blank','noopener');
   if(!w) location.href=url; // se o navegador bloquear a nova aba
 }
 function copiarDirect(l,btn){
-  if(!semDemoOk(l)) return;
+  if(!camposOk(l)) return;
   var txt=mensagemProspeccao(l,'instagram');
   copyText(txt).then(function(){
     toast('Copiado para o Direct!');
@@ -439,9 +442,21 @@ function clean(o){
   var t=function(k){return String(o[k]==null?'':o[k]).trim()};
   return {id:String(o.id||uid()),nome:nome,categoria:t('categoria'),telefone:t('telefone'),instagram:t('instagram'),
     demo:t('demo'),endereco:t('endereco'),website:t('website'),situacao:t('situacao'),siteCato:t('siteCato'),
-    obs:String(o.obs||''),prato:t('prato'),dor:t('dor'),problema:t('problema'),solucao:t('solucao'),etapa:etapa,criadoEm:o.criadoEm||'',atualizadoEm:o.atualizadoEm||''};
+    obs:String(o.obs||''),prato:t('prato'),dor:dorValor(t('dor'))||t('dor'),problema:t('problema'),solucao:t('solucao'),etapa:etapa,criadoEm:o.criadoEm||'',atualizadoEm:o.atualizadoEm||''};
 }
 function byId(id){return leads.find(function(l){return l.id===id})}
+var PROSP=['prato','dor','problema','solucao'], scriptAntigo=false;
+function prospLocal(){try{return JSON.parse(localStorage.getItem(KEY_PROSP)||'{}')}catch(e){return {}}}
+function guardarProsp(id,d){
+  var m=prospLocal();m[id]={};PROSP.forEach(function(k){m[id][k]=d[k]||''});
+  try{localStorage.setItem(KEY_PROSP,JSON.stringify(m))}catch(e){}
+}
+// completa com a cópia local o que a planilha não devolveu
+function completarProsp(l){
+  var c=prospLocal()[l.id];if(!c) return l;
+  PROSP.forEach(function(k){if(!l[k]&&c[k]) l[k]=c[k]});
+  return l;
+}
 
 /* ================= Planilha (Google Apps Script) ================= */
 var senha='', pend=0, lastJson='', timer=null, dragging=false;
@@ -465,7 +480,10 @@ function setSync(state,msg){
 function aplicar(lista){
   var j=JSON.stringify(lista);
   if(j===lastJson) return;
-  lastJson=j;leads=lista.map(clean).filter(Boolean);
+  lastJson=j;
+  // script antigo na planilha: não devolve os campos de prospecção
+  scriptAntigo=lista.length>0&&!lista.some(function(l){return l&&Object.prototype.hasOwnProperty.call(l,'prato')});
+  leads=lista.map(clean).filter(Boolean).map(completarProsp);
   if(!dragging) render();
 }
 function puxar(forcar){
@@ -473,7 +491,7 @@ function puxar(forcar){
   if(!forcar&&document.hidden) return Promise.resolve();
   return api('listar').then(function(j){
     if(!pend) aplicar(j.leads);
-    setSync('ok','Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    setSync(scriptAntigo?'err':'ok',scriptAntigo?'Atualize o Code.gs: Prato/Dor/Problema/Solução só neste navegador':'Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
   },falhou);
 }
 function falhou(e){
@@ -512,6 +530,8 @@ function entrar(s){
     $('lock').classList.add('hidden');$('app').classList.remove('hidden');
     lastJson='';aplicar(j.leads);render();
     setSync('ok');
+    if(scriptAntigo){setSync('err','Atualize o Code.gs: Prato/Dor/Problema/Solução só neste navegador');
+      setTimeout(function(){alert('A planilha ainda está com o script antigo, que não tem as colunas PRATO, DOR, PROBLEMA e SOLUÇÃO.\n\nPor enquanto esses campos ficam guardados só neste navegador. Para salvar na planilha: cole o Code.gs novo no Apps Script, publique uma Nova versão e rode CRM Cato → Preparar colunas do CRM.')},300)}
     clearInterval(timer);timer=setInterval(puxar,SYNC_MS);
     migrarLegado();
   },function(e){senha='';throw e});
@@ -593,8 +613,13 @@ function cardEl(l,si){
   var h='<div class="card-t"><h3 data-act="edit">'+esc(l.nome)+'</h3><button class="icon-btn" data-act="edit" title="Editar">'+svg('edit')+'</button></div>';
   if(l.categoria) h+='<span class="tag">'+esc(l.categoria)+'</span>';
   if(l.situacao) h+='<span class="tag tag-mut">'+esc(l.situacao)+'</span>';
-  if(l.dor) h+='<span class="tag tag-dor">Dor: '+esc(l.dor)+'</span>';
-  if(l.prato) h+='<div class="prato">Carro-chefe: <b>'+esc(l.prato)+'</b></div>';
+  if(l.dor) h+='<span class="tag tag-dor">Dor: '+esc(dorNome(l.dor)||l.dor)+'</span>';
+  if(l.prato||l.problema||l.solucao){
+    h+='<div class="prosp">'+
+      (l.prato?'<div><b>Prato</b> '+esc(l.prato)+'</div>':'')+
+      (l.problema?'<div><b>Problema</b> '+esc(l.problema)+'</div>':'')+
+      (l.solucao?'<div><b>Solução</b> '+esc(l.solucao)+'</div>':'')+'</div>';
+  } else if(l.etapa==='leads'||l.etapa==='demo') h+='<div class="prosp prosp-vazio" data-act="edit">+ Preencher prato, dor, problema e solução</div>';
   var meta='';
   if(l.endereco) meta+='<div>'+svg('pin')+'<span title="'+esc(l.endereco)+'">'+esc(l.endereco)+'</span></div>';
   if(l.telefone) meta+='<div>'+svg('phone')+'<span>'+esc(l.telefone)+'</span></div>';
@@ -658,6 +683,7 @@ function syncLinks(){
   });
   $('fDemoCopy').style.opacity=demo?1:.35;$('fDemoCopy').disabled=!demo;
   $('mSendWa').disabled=!wa;
+  $('fLink').value=linkProposta(leadDoForm(),'');
 }
 // lead montado com o que está no formulário agora (mesmo antes de salvar)
 function leadDoForm(){
@@ -667,7 +693,8 @@ function leadDoForm(){
 }
 $('mSendWa').addEventListener('click',function(){enviarWhatsApp(leadDoForm())});
 $('mCopyIg').addEventListener('click',function(){copiarDirect(leadDoForm(),this)});
-['fTel','fIg','fDemo'].forEach(function(id){$(id).addEventListener('input',syncLinks)});
+['fTel','fIg','fDemo','fNome','fPrato','fDor','fProb','fSol'].forEach(function(id){$(id).addEventListener('input',syncLinks);$(id).addEventListener('change',syncLinks)});
+$('fLinkCopy').addEventListener('click',function(){copyText($('fLink').value).then(function(){toast('Link da proposta copiado')},function(){prompt('Copie o link:',$('fLink').value)})});
 $('fDemoCopy').addEventListener('click',function(){
   var u=safeUrl($('fDemo').value);if(!u) return;
   copyText(u).then(function(){toast('Link da demo copiado')},function(){prompt('Copie o link:',u)});
@@ -680,8 +707,7 @@ function openModal(id,stage){
   $('fNome').value=l.nome;$('fCat').value=l.categoria;$('fTel').value=l.telefone;$('fIg').value=l.instagram;
   $('fDemo').value=l.demo;$('fEnd').value=l.endereco;$('fWeb').value=l.website;$('fObs').value=l.obs;$('fEtapa').value=l.etapa;
   $('fPrato').value=l.prato||'';$('fProb').value=l.problema||'';$('fSol').value=l.solucao||'';
-  var dorOpt=['Foto','Vídeo','Stop motion'];
-  $('fDor').value=dorOpt[['foto','video','stop'].indexOf(dorTipo(l.dor))]||'';
+  $('fDor').value=dorValor(l.dor);
   $('mDel').classList.toggle('hidden',!editing);
   var info=[];
   if(editing&&l.criadoEm) info.push('Criado em '+fmtDate(l.criadoEm));
@@ -704,11 +730,12 @@ $('form').addEventListener('submit',function(e){
   if(dup&&!confirm('Já existe um lead chamado "'+dup.nome+'". Salvar mesmo assim?')) return;
   var data={nome:nome,categoria:$('fCat').value.trim(),telefone:$('fTel').value.trim(),instagram:$('fIg').value.trim(),
     demo:$('fDemo').value.trim(),endereco:$('fEnd').value.trim(),website:$('fWeb').value.trim(),obs:$('fObs').value,etapa:$('fEtapa').value,
-    prato:$('fPrato').value.trim(),dor:$('fDor').value,problema:$('fProb').value.trim(),solucao:$('fSol').value.trim()};
+    prato:$('fPrato').value.trim(),dor:dorValor($('fDor').value),problema:$('fProb').value.trim(),solucao:$('fSol').value.trim()};
   var cur=editingId?byId(editingId):null;
   if(editingId&&!cur){alert('Esse lead foi excluído por outra pessoa enquanto você editava.');closeModal();return}
   if(cur) Object.assign(cur,data,{atualizadoEm:now()});
   else{cur=Object.assign({id:uid(),criadoEm:now(),atualizadoEm:now()},data);leads.push(cur)}
+  guardarProsp(cur.id,data);
   closeModal();render();
   enviar('salvar',{lead:Object.assign({id:cur.id},data)},'Lead salvo na planilha').catch(function(){});
 });
