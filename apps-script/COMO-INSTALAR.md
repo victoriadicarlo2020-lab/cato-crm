@@ -18,7 +18,7 @@ Leva uns 10 minutos e só precisa ser feito uma vez. Depois disso, você e o Cae
    - se aparecer "O Google não verificou este app", clique em **Avançado → Acessar Projeto sem título (não seguro)**. O aviso aparece porque o script é seu e não passou pela verificação do Google. Ele só mexe nesta planilha;
    - clique em **Permitir**.
 4. Rode **CRM Cato → Definir senha do painel** de novo, se precisar, e digite a senha que vocês vão usar (mínimo 10 caracteres).
-5. Clique em **CRM Cato → Preparar colunas do CRM**. Ele cria, no fim do cabeçalho da aba `leads_sem_site`, as colunas **ETAPA CRM, INSTAGRAM, OBSERVAÇÕES, ID CRM, CRIADO EM e ATUALIZADO EM**. As suas colunas e dados continuam como estão.
+5. Clique em **CRM Cato → Preparar colunas do CRM**. Ele cria, no fim do cabeçalho da aba `leads_sem_site`, as colunas **ETAPA CRM, INSTAGRAM, OBSERVAÇÕES, ID CRM, CRIADO EM, ATUALIZADO EM, PRATO, DOR, PROBLEMA e SOLUÇÃO** (as que ainda não existirem). As suas colunas e dados continuam como estão.
 
 ## 3. Publicar como App da Web
 
@@ -44,6 +44,7 @@ Se quiser que o link nunca precise ser colado, mande ele para quem cuida do cód
 - **Tudo que muda no painel vai para a planilha:** criar, editar, mover entre etapas e excluir.
 - **Tudo que muda na planilha aparece no painel:** o painel busca novidades a cada 15 segundos e sempre que você volta para a aba.
 - **Etapa do funil:** fica na coluna **ETAPA CRM** (Leads, Demo Criada, Mensagem Enviada, Em Negociação, Fechado). Pode editar direto na planilha também. Linhas sem etapa aparecem em "Leads", ou em "Demo Criada" se já tiverem link de demo.
+- **Prospecção:** cada lead tem PRATO (carro-chefe), DOR (Foto, Vídeo ou Stop motion), PROBLEMA (diagnóstico) e SOLUÇÃO. No card e na janela do lead, **Enviar Proposta • WhatsApp** abre o WhatsApp com a mensagem pronta, e **Copiar Script • Instagram** copia a mesma mensagem para colar no Direct. O link da mensagem é o da coluna LINK DE ACESSO A DEMONSTRAÇÃO; sem demo, vai o link geral `realliving.website` com os dados do lead.
 - **SITUAÇÃO e SITE CATO** aparecem no painel, mas continuam sendo editadas só na planilha.
 - **Excluir no painel apaga a linha da planilha.** Se apagar sem querer, recupere em **Arquivo → Histórico de versões**.
 - **Trocar senha:** pelo botão **Senha** do painel ou pelo menu **CRM Cato** na planilha. Vale para todo mundo na hora.

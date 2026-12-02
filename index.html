@@ -108,6 +108,23 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-f
 .chip-ig{background:rgba(225,48,108,.14);color:#ff6fa3}
 .chip-demo{background:rgba(252,160,1,.13);color:var(--ambar)}
 .chip.ok{background:var(--ambar);color:#111}
+.tag.tag-dor{color:#ff8fa3;background:rgba(183,2,35,.18);margin-left:4px}
+.prato{margin-top:6px;font-size:12px;color:#d9d2c6}
+.prato b{color:var(--ambar);font-weight:700}
+
+/* ---------- Ações rápidas de prospecção ---------- */
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.act{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:9px;font-size:11.5px;font-weight:700;white-space:nowrap;transition:filter .15s,background .15s,color .15s}
+.act svg{width:14px;height:14px}
+.act:hover{filter:brightness(1.15)}
+.act:disabled{opacity:.35;pointer-events:none}
+.act-wa{background:#1fa855;color:#fff}
+.act-ig{background:rgba(225,48,108,.16);color:#ff6fa3;border:1px solid rgba(225,48,108,.35)}
+.act.ok{background:var(--ambar);color:#111;border-color:var(--ambar)}
+.m-sec{margin:6px 0 12px;padding:14px 14px 2px;border:1px solid var(--line);border-radius:14px;background:#121212}
+.m-sec h3{font-size:12px;font-weight:800;color:var(--ambar);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.m-sec .acts{margin:0 0 12px}
+.m-sec .f textarea{min-height:64px}
 
 /* ---------- Modal ---------- */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
@@ -206,6 +223,20 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-f
     </div>
     <div class="f"><label for="fDemo">Link da demo</label>
       <div class="inrow"><input id="fDemo" type="text" inputmode="url" placeholder="https://realliving.website/demo-…"><button type="button" class="btn btn-ghost" id="fDemoCopy" title="Copiar link" data-i="copy"></button><a class="btn btn-ghost" id="fDemoGo" target="_blank" rel="noopener" title="Abrir demo" data-i="ext"></a></div></div>
+    <div class="m-sec">
+      <h3>Prospecção</h3>
+      <div class="grid2">
+        <div class="f"><label for="fPrato">Prato / produto carro-chefe</label><input id="fPrato" placeholder="Ex.: parmegiana, sushi, chopp gelado…"></div>
+        <div class="f"><label for="fDor">Dor (o que falta)</label><select id="fDor">
+          <option value="">Escolha…</option><option value="Foto">Foto</option><option value="Vídeo">Vídeo</option><option value="Stop motion">Stop motion</option></select></div>
+      </div>
+      <div class="f"><label for="fProb">Problema (diagnóstico)</label><textarea id="fProb" placeholder="Ex.: as fotos do cardápio estão escuras e o feed não mostra os pratos de perto"></textarea></div>
+      <div class="f"><label for="fSol">Solução (como a Cato resolve)</label><textarea id="fSol" placeholder="Ex.: uma sessão de fotos dos pratos com luz natural, pronta pro cardápio e pro iFood"></textarea></div>
+      <div class="acts">
+        <button type="button" class="act act-wa" id="mSendWa" data-i="wa"><span>Enviar Proposta • WhatsApp</span></button>
+        <button type="button" class="act act-ig" id="mCopyIg" data-i="ig"><span>Copiar Script • Instagram</span></button>
+      </div>
+    </div>
     <div class="f"><label for="fObs">Observações</label><textarea id="fObs" placeholder="Endereço, nome do dono, melhor horário, o que foi conversado…"></textarea></div>
     <div class="m-foot">
       <button type="button" class="btn btn-danger" id="mDel" data-i="trash"><span>Excluir</span></button>
@@ -239,6 +270,8 @@ var KEY_SESS = 'cato_crm_senha';          // sessionStorage: senha da aba aberta
 var KEY_LEGADO = 'cato_crm_leads_v1';     // leads da versão antiga (só no navegador)
 var KEY_MIGRADO = 'cato_crm_migrado_v1';
 var SYNC_MS = 15000;                      // de quanto em quanto tempo busca novidades na planilha
+// Link usado na mensagem quando o lead ainda não tem demo própria (coluna LINK DE ACESSO A DEMONSTRAÇÃO).
+var PROPOSTA_BASE = 'https://realliving.website/proposta.html';
 
 /* ================= Ícones (SVG inline) ================= */
 var I = {
@@ -281,12 +314,17 @@ function fmtDate(iso){try{return new Date(iso).toLocaleString('pt-BR',{day:'2-di
 var toastT;
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
 
-function waLink(tel){
-  var d=String(tel||'').replace(/\D/g,'');
+function telLimpo(tel){
+  var primeiro=String(tel||'').split(/[;\/|]|,(?=\s*\+?\d)|\s+(?:ou|e)\s+/i)[0]; // "+55 16 9…; +55 16 3…" → só o primeiro
+  var d=primeiro.replace(/\D/g,'');
   if(!d) return '';
   d=d.replace(/^0+/,'');
   if(d.length===10||d.length===11) d='55'+d;   // número brasileiro sem DDI
-  return 'https://wa.me/'+d;
+  return d;
+}
+function waLink(tel){
+  var d=telLimpo(tel);
+  return d?'https://wa.me/'+d:'';
 }
 function igHandle(v){
   v=String(v||'').trim(); if(!v) return '';
@@ -309,6 +347,89 @@ function copyText(txt){
   });
 }
 
+/* ================= Prospecção: mensagem personalizada ================= */
+function dorTipo(v){
+  var n=norm(v);
+  if(n.indexOf('stop')>-1) return 'stop';
+  if(n.indexOf('vid')>-1||n.indexOf('reel')>-1) return 'video';
+  if(n.indexOf('foto')>-1||n.indexOf('fot')>-1) return 'foto';
+  return '';
+}
+// o que a mensagem diz quando Problema/Solução estão vazios, de acordo com a Dor
+var DOR_TXT={
+  foto:{prob:'as fotos de hoje ainda não mostram o quanto cada pedido é gostoso de verdade',
+        sol:'a gente faz uma sessão de fotos com luz e direção pensadas pra dar água na boca, prontas pro cardápio, pro iFood e pro Instagram'},
+  video:{prob:'o perfil ainda tem pouco vídeo, e hoje é o Reels que mais leva gente nova até a porta',
+        sol:'a gente grava e edita Reels verticais curtos, com preparo, bastidores e o clima da casa, tudo pronto pra postar'},
+  stop:{prob:'falta aquele conteúdo diferente que faz a pessoa parar de rolar o feed',
+        sol:'a gente cria um stop motion com o produto de vocês, um formato divertido que prende a atenção e vira assunto'}
+};
+function semPonto(s){return String(s||'').trim().replace(/[\s.!;,]+$/,'')}
+function minus1(s){s=semPonto(s);return s?s.charAt(0).toLowerCase()+s.slice(1):''}
+function linkProposta(l,canal){
+  var demo=safeUrl(l.demo), u;
+  try{
+    u=new URL(demo||PROPOSTA_BASE);
+    if(!demo){ // sem demo própria: leva os dados do lead codificados no link
+      u.searchParams.set('cliente',l.nome);
+      if(l.prato) u.searchParams.set('prato',l.prato);
+      if(l.dor) u.searchParams.set('dor',l.dor);
+      if(l.problema) u.searchParams.set('problema',l.problema);
+      if(l.solucao) u.searchParams.set('solucao',l.solucao);
+      u.searchParams.set('ref',l.id);
+    }
+    u.searchParams.set('utm_source',canal);
+    u.searchParams.set('utm_medium','prospeccao');
+    u.searchParams.set('utm_campaign','cato');
+    return u.toString();
+  }catch(e){return demo||PROPOSTA_BASE}
+}
+function mensagemProspeccao(l,canal){
+  var tipo=dorTipo(l.dor), base=DOR_TXT[tipo]||null;
+  var prob=minus1(l.problema)||(base&&base.prob)||'';
+  var sol=minus1(l.solucao)||(base&&base.sol)||'';
+  var prato=semPonto(l.prato);
+  var linhas=['Oi, equipe '+(canal==='whatsapp'?'*'+l.nome+'*':l.nome)+'! Tudo bem? 👋',''];
+  linhas.push('Aqui é da Cato Mídias, agência de foto, vídeo e design de Ribeirão Preto. '+
+    (prato?'A gente deu uma olhada no perfil de vocês e o carro-chefe da casa, '+prato+', chamou muito a nossa atenção. Dá pra ver o capricho!'
+          :'A gente deu uma olhada no perfil de vocês e curtiu muito o trabalho. Dá pra ver o capricho!'));
+  if(prob){linhas.push('');linhas.push('Uma coisa que a gente reparou: '+prob+'. E isso pesa muito na hora do cliente escolher vocês.')}
+  if(sol){linhas.push('');linhas.push('A nossa ideia: '+sol+'.')}
+  linhas.push('');
+  linhas.push('Pra vocês verem na prática, preparamos uma prévia exclusiva, feita só pra vocês:');
+  linhas.push('👉 '+linkProposta(l,canal));
+  linhas.push('');
+  linhas.push('Dá uma olhada sem compromisso. Se fizer sentido, a gente marca um papo rapidinho e monta uma proposta do tamanho de vocês.');
+  linhas.push('');
+  linhas.push('Abraço,');
+  linhas.push('Cato Mídias 🧡 @catomidias');
+  return linhas.join('\n');
+}
+function semDemoOk(l){
+  if(safeUrl(l.demo)) return true;
+  return confirm('"'+l.nome+'" ainda não tem link da demo.\n\nA mensagem vai com o link geral ('+PROPOSTA_BASE+') com os dados do lead (cliente, prato, dor, problema e solução). Continuar?');
+}
+function enviarWhatsApp(l){
+  var tel=telLimpo(l.telefone);
+  if(!tel){alert('Esse lead não tem telefone cadastrado.');return}
+  if(!semDemoOk(l)) return;
+  var url='https://wa.me/'+tel+'?text='+encodeURIComponent(mensagemProspeccao(l,'whatsapp'));
+  var w=window.open(url,'_blank','noopener');
+  if(!w) location.href=url; // se o navegador bloquear a nova aba
+}
+function copiarDirect(l,btn){
+  if(!semDemoOk(l)) return;
+  var txt=mensagemProspeccao(l,'instagram');
+  copyText(txt).then(function(){
+    toast('Copiado para o Direct!');
+    if(btn){
+      var sp=btn.querySelector('span'),antes=sp.textContent;
+      btn.classList.add('ok');sp.textContent='Copiado para o Direct!';
+      setTimeout(function(){btn.classList.remove('ok');sp.textContent=antes},1800);
+    }
+  },function(){prompt('Copie a mensagem:',txt)});
+}
+
 /* ================= Dados ================= */
 var leads=[];
 function clean(o){
@@ -318,7 +439,7 @@ function clean(o){
   var t=function(k){return String(o[k]==null?'':o[k]).trim()};
   return {id:String(o.id||uid()),nome:nome,categoria:t('categoria'),telefone:t('telefone'),instagram:t('instagram'),
     demo:t('demo'),endereco:t('endereco'),website:t('website'),situacao:t('situacao'),siteCato:t('siteCato'),
-    obs:String(o.obs||''),etapa:etapa,criadoEm:o.criadoEm||'',atualizadoEm:o.atualizadoEm||''};
+    obs:String(o.obs||''),prato:t('prato'),dor:t('dor'),problema:t('problema'),solucao:t('solucao'),etapa:etapa,criadoEm:o.criadoEm||'',atualizadoEm:o.atualizadoEm||''};
 }
 function byId(id){return leads.find(function(l){return l.id===id})}
 
@@ -440,7 +561,7 @@ window.addEventListener('focus',function(){puxar()});
 var query='';
 function matches(l){
   if(!query) return true;
-  return norm([l.nome,l.categoria,l.telefone,l.instagram,l.endereco,l.situacao,l.obs].join(' ')).indexOf(query)>-1;
+  return norm([l.nome,l.categoria,l.telefone,l.instagram,l.endereco,l.situacao,l.obs,l.prato,l.dor,l.problema].join(' ')).indexOf(query)>-1;
 }
 function render(){
   var board=$('board');board.innerHTML='';
@@ -472,6 +593,8 @@ function cardEl(l,si){
   var h='<div class="card-t"><h3 data-act="edit">'+esc(l.nome)+'</h3><button class="icon-btn" data-act="edit" title="Editar">'+svg('edit')+'</button></div>';
   if(l.categoria) h+='<span class="tag">'+esc(l.categoria)+'</span>';
   if(l.situacao) h+='<span class="tag tag-mut">'+esc(l.situacao)+'</span>';
+  if(l.dor) h+='<span class="tag tag-dor">Dor: '+esc(l.dor)+'</span>';
+  if(l.prato) h+='<div class="prato">Carro-chefe: <b>'+esc(l.prato)+'</b></div>';
   var meta='';
   if(l.endereco) meta+='<div>'+svg('pin')+'<span title="'+esc(l.endereco)+'">'+esc(l.endereco)+'</span></div>';
   if(l.telefone) meta+='<div>'+svg('phone')+'<span>'+esc(l.telefone)+'</span></div>';
@@ -479,6 +602,9 @@ function cardEl(l,si){
   if(l.demo) meta+='<div>'+svg('link')+'<span>'+esc(l.demo.replace(/^https?:\/\//,''))+'</span></div>';
   if(meta) h+='<div class="meta">'+meta+'</div>';
   if(l.obs) h+='<div class="obs">'+esc(l.obs)+'</div>';
+  h+='<div class="acts">'+
+    '<button class="act act-wa" data-act="sendwa"'+(wa?'':' disabled title="Sem telefone"')+'>'+svg('wa')+'<span>Enviar Proposta • WhatsApp</span></button>'+
+    '<button class="act act-ig" data-act="copyig">'+svg('ig')+'<span>Copiar Script • Instagram</span></button></div>';
   h+='<div class="card-f">'+
     '<button class="icon-btn" data-act="prev" title="Etapa anterior"'+(si===0?' disabled':'')+'>'+svg('left')+'</button>'+
     (wa?'<a class="chip chip-wa" href="'+esc(wa)+'" target="_blank" rel="noopener" title="Abrir WhatsApp">'+svg('wa')+'Zap</a>':'')+
@@ -495,6 +621,8 @@ function cardEl(l,si){
     if(a==='edit') openModal(l.id);
     else if(a==='prev') move(l.id,STAGES[si-1].id);
     else if(a==='next') move(l.id,STAGES[si+1].id);
+    else if(a==='sendwa') enviarWhatsApp(l);
+    else if(a==='copyig') copiarDirect(l,b);
     else if(a==='copy') copyText(demo).then(function(){b.classList.add('ok');b.lastChild.textContent='Copiado!';toast('Link da demo copiado');setTimeout(function(){b.classList.remove('ok');b.lastChild.textContent='Demo'},1500)},function(){prompt('Copie o link:',demo)});
   });
   c.addEventListener('dblclick',function(e){if(!e.target.closest('a,button'))openModal(l.id)});
@@ -529,7 +657,16 @@ function syncLinks(){
     var a=$(p[0]);if(p[1]){a.href=p[1];a.style.opacity=1;a.style.pointerEvents=''}else{a.removeAttribute('href');a.style.opacity=.35;a.style.pointerEvents='none'}
   });
   $('fDemoCopy').style.opacity=demo?1:.35;$('fDemoCopy').disabled=!demo;
+  $('mSendWa').disabled=!wa;
 }
+// lead montado com o que está no formulário agora (mesmo antes de salvar)
+function leadDoForm(){
+  var cur=editingId?byId(editingId):null;
+  return {id:cur?cur.id:'novo',nome:$('fNome').value.trim()||'vocês',telefone:$('fTel').value,demo:$('fDemo').value,
+    prato:$('fPrato').value,dor:$('fDor').value,problema:$('fProb').value,solucao:$('fSol').value};
+}
+$('mSendWa').addEventListener('click',function(){enviarWhatsApp(leadDoForm())});
+$('mCopyIg').addEventListener('click',function(){copiarDirect(leadDoForm(),this)});
 ['fTel','fIg','fDemo'].forEach(function(id){$(id).addEventListener('input',syncLinks)});
 $('fDemoCopy').addEventListener('click',function(){
   var u=safeUrl($('fDemo').value);if(!u) return;
@@ -538,10 +675,13 @@ $('fDemoCopy').addEventListener('click',function(){
 function openModal(id,stage){
   var editing=id?byId(id):null;
   editingId=editing?editing.id:null;
-  var l=editing||{nome:'',categoria:'',telefone:'',instagram:'',demo:'',endereco:'',website:'',obs:'',etapa:stage||'leads'};
+  var l=editing||{nome:'',categoria:'',telefone:'',instagram:'',demo:'',endereco:'',website:'',obs:'',prato:'',dor:'',problema:'',solucao:'',etapa:stage||'leads'};
   $('mTitle').textContent=editing?'Editar lead':'Novo lead';
   $('fNome').value=l.nome;$('fCat').value=l.categoria;$('fTel').value=l.telefone;$('fIg').value=l.instagram;
   $('fDemo').value=l.demo;$('fEnd').value=l.endereco;$('fWeb').value=l.website;$('fObs').value=l.obs;$('fEtapa').value=l.etapa;
+  $('fPrato').value=l.prato||'';$('fProb').value=l.problema||'';$('fSol').value=l.solucao||'';
+  var dorOpt=['Foto','Vídeo','Stop motion'];
+  $('fDor').value=dorOpt[['foto','video','stop'].indexOf(dorTipo(l.dor))]||'';
   $('mDel').classList.toggle('hidden',!editing);
   var info=[];
   if(editing&&l.criadoEm) info.push('Criado em '+fmtDate(l.criadoEm));
@@ -563,7 +703,8 @@ $('form').addEventListener('submit',function(e){
   var dup=leads.find(function(l){return norm(l.nome)===norm(nome)&&l.id!==editingId});
   if(dup&&!confirm('Já existe um lead chamado "'+dup.nome+'". Salvar mesmo assim?')) return;
   var data={nome:nome,categoria:$('fCat').value.trim(),telefone:$('fTel').value.trim(),instagram:$('fIg').value.trim(),
-    demo:$('fDemo').value.trim(),endereco:$('fEnd').value.trim(),website:$('fWeb').value.trim(),obs:$('fObs').value,etapa:$('fEtapa').value};
+    demo:$('fDemo').value.trim(),endereco:$('fEnd').value.trim(),website:$('fWeb').value.trim(),obs:$('fObs').value,etapa:$('fEtapa').value,
+    prato:$('fPrato').value.trim(),dor:$('fDor').value,problema:$('fProb').value.trim(),solucao:$('fSol').value.trim()};
   var cur=editingId?byId(editingId):null;
   if(editingId&&!cur){alert('Esse lead foi excluído por outra pessoa enquanto você editava.');closeModal();return}
   if(cur) Object.assign(cur,data,{atualizadoEm:now()});
@@ -608,10 +749,14 @@ var COLS={
   categoria:['categoria','category','tipo','segmento','nicho','type','categories','categorias'],
   telefone:['telefone','phone','whatsapp','celular','fone','tel','contato','phone number','telefone/whatsapp','numero'],
   instagram:['instagram','insta','ig','@'],
-  demo:['demo','link da demo','link demo','site demo','link de acesso a demonstracao'],
+  demo:['demo','link da demo','link demo','site demo','link de acesso a demonstracao','link da proposta','proposta'],
   endereco:['endereco','address','endereço','localizacao','rua'],
   website:['website','site','site atual','url','web'],
-  obs:['observacoes','observacao','obs','notas','notes']
+  obs:['observacoes','observacao','obs','notas','notes'],
+  prato:['prato','produto','carro-chefe','carro chefe','produto carro-chefe'],
+  dor:['dor'],
+  problema:['problema','diagnostico'],
+  solucao:['solucao','solução']
 };
 function mapHeader(h){
   var idx={},used={},hn=h.map(norm);
@@ -658,7 +803,8 @@ function importRows(text){
     }).filter(Boolean);
     var obs=[get('obs')].concat(extra).filter(Boolean).join('\n');
     novos.push({id:uid(),nome:nome,categoria:get('categoria'),telefone:get('telefone'),instagram:get('instagram'),
-      demo:get('demo'),endereco:get('endereco'),website:get('website'),obs:obs,etapa:'leads',criadoEm:now()});
+      demo:get('demo'),endereco:get('endereco'),website:get('website'),obs:obs,etapa:'leads',criadoEm:now(),
+      prato:get('prato'),dor:get('dor'),problema:get('problema'),solucao:get('solucao')});
   });
   if(!novos.length){alert('Nenhum lead novo para importar.'+(dups?'\n'+dups+' já existiam.':'')+(empty?'\n'+empty+' linha(s) sem nome.':''));return}
   toast('Enviando '+novos.length+' lead(s) para a planilha…');

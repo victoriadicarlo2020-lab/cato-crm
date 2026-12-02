@@ -32,14 +32,20 @@ var CAMPOS = {
   etapa:        ['ETAPA CRM'],
   instagram:    ['INSTAGRAM'],
   obs:          ['OBSERVAÇÕES', 'OBSERVACOES', 'OBS'],
+  // prospecção automatizada
+  prato:        ['PRATO', 'PRODUTO CARRO-CHEFE', 'CARRO-CHEFE'],
+  dor:          ['DOR'],
+  problema:     ['PROBLEMA', 'DIAGNÓSTICO', 'DIAGNOSTICO'],
+  solucao:      ['SOLUÇÃO', 'SOLUCAO'],
   id:           ['ID CRM'],
   criadoEm:     ['CRIADO EM'],
   atualizadoEm: ['ATUALIZADO EM']
 };
 // colunas que o script cria no fim do cabeçalho se ainda não existirem
-var CRIAR = ['etapa', 'instagram', 'obs', 'id', 'criadoEm', 'atualizadoEm'];
+var CRIAR = ['etapa', 'instagram', 'obs', 'id', 'criadoEm', 'atualizadoEm', 'prato', 'dor', 'problema', 'solucao'];
 // campos que o painel pode alterar (SITUAÇÃO e SITE CATO continuam só na planilha)
-var EDITAVEIS = ['nome', 'categoria', 'endereco', 'telefone', 'website', 'demo', 'etapa', 'instagram', 'obs'];
+var EDITAVEIS = ['nome', 'categoria', 'endereco', 'telefone', 'website', 'demo', 'etapa', 'instagram', 'obs',
+                 'prato', 'dor', 'problema', 'solucao'];
 
 var PROP_SENHA = 'CRM_SENHA_HASH';
 var MAX_FALHAS = 10; // tentativas de senha erradas em 10 minutos antes de bloquear
@@ -218,6 +224,9 @@ function ler_() {
       categoria: get('categoria'), endereco: get('endereco'), telefone: get('telefone'),
       website: get('website'), situacao: get('situacao'), siteCato: get('siteCato'),
       demo: get('demo'), instagram: get('instagram'), obs: col.obs ? String(vals[i][col.obs - 1] || '') : '',
+      prato: get('prato'), dor: get('dor'),
+      problema: col.problema ? String(vals[i][col.problema - 1] || '').trim() : '',
+      solucao: col.solucao ? String(vals[i][col.solucao - 1] || '').trim() : '',
       etapa: etapaId_(get('etapa')),
       criadoEm: iso_(vals[i][col.criadoEm - 1]), atualizadoEm: iso_(vals[i][col.atualizadoEm - 1])
     };
